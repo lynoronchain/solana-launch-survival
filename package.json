@@ -1,0 +1,17 @@
+{
+  "name": "solana-launch-survival",
+  "version": "1.0.0",
+  "description": "Live analytics: how many newly launched Solana tokens still have real liquidity and trading after ~1, ~7 and ~30 days, by launchpad and DEX (CoinGecko onchain API + Solana RPC).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

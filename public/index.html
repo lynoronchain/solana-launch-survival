@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Launch Survival · How many new Solana tokens are still alive?</title>
+<meta name="description" content="Live analytics on newly launched Solana pools: how many still have real liquidity and trading after ~1, ~7 and ~30 days, by launchpad and DEX. Data provided by CoinGecko.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2334d399'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='%2306231a' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 32 32" width="26" height="26"><path d="M5 23l7-8 5 4 9-11" stroke="#06231a" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div><div class="title">Solana Launch Survival</div><div class="sub">How many new Solana launches are still alive after 1, 7 and 30 days?</div></div>
+  </div>
+  <div class="status" id="status"><span class="sdot"></span><span id="statusText">Loading live data…</span></div>
+</header>
+
+<main>
+  <section class="controls card" id="controls">
+    <div class="ctl-intro"><b>Survival rule</b><span>A launch counts as <span class="em">survived</span> if its token still has at least</span></div>
+    <label class="ctl">Liquidity
+      <select id="liq"><option value="1000">$1K</option><option value="2500">$2.5K</option><option value="5000">$5K</option><option value="10000" selected>$10K</option><option value="25000">$25K</option><option value="50000">$50K</option></select>
+    </label>
+    <span class="and">AND</span>
+    <label class="ctl">24h volume
+      <select id="vol"><option value="0">$0</option><option value="100">$100</option><option value="500">$500</option><option value="1000" selected>$1K</option><option value="5000">$5K</option><option value="10000">$10K</option></select>
+    </label>
+    <div class="ctl-note">Measured across all of the token's pools, so a bonding curve that graduated to an AMM still counts.</div>
+  </section>
+
+  <section class="hero card" id="hero">
+    <div class="hero-left">
+      <div class="eyebrow">Headline insight</div>
+      <h1 id="headline">Crunching the newest Solana launches…</h1>
+      <div class="hero-sub" id="heroSub"></div>
+    </div>
+    <div class="cohorts" id="cohortCards"></div>
+  </section>
+
+  <section class="insights" id="insights"></section>
+
+  <section class="grid2">
+    <div class="card panel" id="pCurve">
+      <div class="ph"><h2>Survival by launch age</h2><span class="hint">Overall sample, all venues</span></div>
+      <div id="curve" class="chart"></div>
+      <div class="foot" id="curveFoot"></div>
+    </div>
+    <div class="card panel" id="pVenue">
+      <div class="ph"><h2>Survival by launchpad / DEX</h2>
+        <div class="seg" id="venueSeg"><button data-c="d1">1D</button><button data-c="d7" class="on">7D</button><button data-c="d30">30D</button></div>
+      </div>
+      <div id="venues" class="chart"></div>
+      <div class="foot">Bar = survival rate. n = tokens sampled at that venue. <span class="tag lp">Launchpad</span> new tokens · <span class="tag amm">AMM</span> new pools (can include older tokens)</div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card panel" id="pDist">
+      <div class="ph"><h2>Where the liquidity went</h2>
+        <div class="seg" id="distSeg"><button data-c="d1">1D</button><button data-c="d7" class="on">7D</button><button data-c="d30">30D</button></div>
+      </div>
+      <div id="dist" class="chart"></div>
+      <div class="foot" id="distFoot"></div>
+    </div>
+    <div class="card panel" id="pMint">
+      <div class="ph"><h2>Solana check: mint authority vs survival</h2><span class="hint">Solana mainnet RPC</span></div>
+      <div id="mint"></div>
+      <div class="foot" id="mintFoot"></div>
+    </div>
+  </section>
+
+  <section class="card panel" id="pShare">
+    <div class="ph"><h2>Share this insight</h2><span class="hint">Auto-written from the live numbers</span></div>
+    <div class="share">
+      <canvas id="shareCanvas" width="1200" height="675"></canvas>
+      <div class="share-side">
+        <div class="story-h">Data story</div>
+        <textarea id="story" readonly></textarea>
+        <div class="btns"><button class="btn primary" id="dlPng">Download PNG card</button><button class="btn" id="copyStory">Copy data story</button></div>
+        <div class="copied" id="copied"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card panel" id="pTable">
+    <div class="ph"><h2>Every launch in the sample</h2>
+      <div class="filters">
+        <select id="fCohort"><option value="d1">~1 day</option><option value="d7" selected>~7 days</option><option value="d30">~30 days</option></select>
+        <select id="fVenue"><option value="">All venues</option></select>
+        <select id="fStatus"><option value="">All status</option><option value="alive">Survived</option><option value="dead">Faded</option></select>
+        <select id="fSort"><option value="liq">Sort: liquidity</option><option value="vol">Sort: 24h volume</option><option value="age">Sort: newest</option></select>
+      </div>
+    </div>
+    <div class="tablewrap"><table id="tbl"><thead><tr><th>Pair</th><th>Venue</th><th>Pool created (UTC)</th><th class="r">Token liquidity</th><th class="r">Token 24h volume</th><th class="r">Sampled pool txns 24h</th><th>Mint auth.</th><th>Status</th><th>Data</th></tr></thead><tbody></tbody></table></div>
+    <div class="tfoot"><span id="tCount"></span><div class="pager"><button class="btn sm" id="prev">‹ Prev</button><button class="btn sm" id="next">Next ›</button></div></div>
+  </section>
+
+  <section class="card panel method" id="pMethod">
+    <div class="ph"><h2>Method, sample sizes and limits</h2><span class="hint" id="fetchInfo"></span></div>
+    <div class="mgrid">
+      <div><h3>1 · Sample launches</h3><p id="mSampling"></p></div>
+      <div><h3>2 · Check if they are alive</h3><p id="mStatus"></p></div>
+      <div><h3>3 · Solana onchain check</h3><p id="mSolana"></p></div>
+      <div><h3>Limits</h3><p id="mCaveat"></p></div>
+    </div>
+    <div class="calls" id="calls"></div>
+    <div class="attr">Data provided by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> · Solana mainnet RPC</div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>Solana Launch Survival · data insights, not financial advice. "Faded" only means low liquidity or volume right now, not anything about intent.</div>
+  <div>Data provided by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
